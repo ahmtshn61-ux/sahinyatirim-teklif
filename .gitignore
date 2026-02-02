@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.log
+uploads/customer_pdfs/*
+uploads/quotes/*
+!uploads/.gitkeep
+!uploads/*/.gitkeep

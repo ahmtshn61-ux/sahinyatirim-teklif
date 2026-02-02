@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teklif Talebi - Şahin Yatırım</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3a5f;
+            --secondary: #2d5a87;
+            --accent: #f39c12;
+            --success: #27ae60;
+            --light-bg: #f8f9fa;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            box-shadow: 0 2px 15px rgba(0,0,0,0.2);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .main-container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 15px;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 20px;
+        }
+        
+        .card-header h5 {
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        /* Upload Zone */
+        .upload-zone {
+            border: 3px dashed #ccc;
+            border-radius: 15px;
+            padding: 50px;
+            text-align: center;
+            background: #fafafa;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--primary);
+            background: #e8f4f8;
+        }
+        
+        .upload-zone i {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        
+        .upload-zone h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .upload-zone p {
+            color: #666;
+            margin-bottom: 0;
+        }
+        
+        /* Form Styling */
+        .form-control, .form-select {
+            border-radius: 10px;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.1);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 58, 95, 0.3);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-weight: 600;
+        }
+        
+        /* Products Table */
+        .products-table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .products-table th {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            padding: 15px;
+        }
+        
+        .products-table td {
+            padding: 12px 15px;
+            vertical-align: middle;
+        }
+        
+        .products-table tbody tr:hover {
+            background: #f0f7ff;
+        }
+        
+        /* Unpriced Items */
+        .unpriced-item {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        /* Summary Box */
+        .summary-box {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+        }
+        
+        .summary-box .total-label {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .summary-box .total-amount {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        /* Success Message */
+        .success-message {
+            text-align: center;
+            padding: 50px;
+        }
+        
+        .success-message i {
+            font-size: 5rem;
+            color: var(--success);
+            margin-bottom: 20px;
+        }
+        
+        .success-message h3 {
+            color: var(--success);
+            margin-bottom: 15px;
+        }
+        
+        /* Loading */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        
+        .loading-spinner {
+            text-align: center;
+        }
+        
+        .loading-spinner .spinner-border {
+            width: 4rem;
+            height: 4rem;
+            color: var(--primary);
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            margin-top: 30px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .upload-zone {
+                padding: 30px;
+            }
+            
+            .upload-zone i {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-building me-2"></i>ŞAHİN YATIRIM
+            </a>
+            <span class="navbar-text text-white">
+                <i class="fas fa-file-invoice me-1"></i> B2B Teklif Sistemi
+            </span>
+        </div>
+    </nav>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-spinner">
+            <div class="spinner-border" role="status"></div>
+            <p class="mt-3 text-primary fw-bold">İşleniyor...</p>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Step 1: Customer Info & PDF Upload -->
+        <div id="step1">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-user me-2"></i>Müşteri Bilgileri</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Ad Soyad / Firma Adı *</label>
+                            <input type="text" class="form-control" id="customerName" required placeholder="Firma veya kişi adı">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">E-posta Adresi *</label>
+                            <input type="email" class="form-control" id="customerEmail" required placeholder="ornek@firma.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Telefon *</label>
+                            <input type="tel" class="form-control" id="customerPhone" required placeholder="0532 XXX XX XX">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">WhatsApp Numarası</label>
+                            <input type="tel" class="form-control" id="customerWhatsapp" placeholder="0532 XXX XX XX">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Not (Opsiyonel)</label>
+                            <textarea class="form-control" id="customerNotes" rows="2" placeholder="Varsa eklemek istediğiniz not..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-file-pdf me-2"></i>Ürün Listesi Yükle</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="upload-zone" id="uploadZone">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h4>PDF Dosyanızı Yükleyin</h4>
+                        <p>Sürükle-bırak yapın veya tıklayarak seçin</p>
+                        <p class="text-muted small mt-2">(Desteklenen format: PDF)</p>
+                        <input type="file" id="pdfInput" accept=".pdf" style="display: none;">
+                    </div>
+                    <div id="fileInfo" class="mt-3" style="display: none;">
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <span id="fileName"></span>
+                            <button type="button" class="btn-close float-end" onclick="clearFile()"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button class="btn btn-primary btn-lg" onclick="processQuote()">
+                    <i class="fas fa-calculator me-2"></i>Teklif Hesapla
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 2: Quote Results -->
+        <div id="step2" style="display: none;">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5><i class="fas fa-list me-2"></i>Fiyatlandırılan Ürünler</h5>
+                    <span class="badge bg-light text-primary" id="pricedCount">0 ürün</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table products-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Ürün</th>
+                                    <th>Marka</th>
+                                    <th>Ölçü</th>
+                                    <th class="text-center">Miktar</th>
+                                    <th class="text-end">Birim Fiyat</th>
+                                    <th class="text-end">Toplam</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pricedProducts">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unpriced Products -->
+            <div class="card" id="unpricedCard" style="display: none;">
+                <div class="card-header" style="background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);">
+                    <h5><i class="fas fa-exclamation-triangle me-2"></i>Fiyat Verilemeyen Ürünler</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Aşağıdaki ürünler sistemde bulunamadı. Tarafımızdan fiyat araştırması yapılacaktır.</p>
+                    <div id="unpricedProducts"></div>
+                </div>
+            </div>
+
+            <!-- Summary -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <table class="table table-borderless mb-0">
+                                <tr>
+                                    <td class="text-muted">Ara Toplam:</td>
+                                    <td class="text-end fw-bold" id="subtotal">0.00 TL</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">KDV (%<span id="vatRate">20</span>):</td>
+                                    <td class="text-end fw-bold" id="vatAmount">0.00 TL</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="summary-box">
+                                <div class="total-label">Genel Toplam</div>
+                                <div class="total-amount" id="totalAmount">0.00 TL</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button class="btn btn-secondary btn-lg me-2" onclick="goBack()">
+                    <i class="fas fa-arrow-left me-2"></i>Geri
+                </button>
+                <button class="btn btn-success btn-lg" onclick="submitQuote()">
+                    <i class="fas fa-paper-plane me-2"></i>Teklif Talebini Gönder
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 3: Success -->
+        <div id="step3" style="display: none;">
+            <div class="card">
+                <div class="card-body success-message">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>Teklif Talebiniz Alındı!</h3>
+                    <p class="lead">Teklif numaranız: <strong id="quoteNumber">-</strong></p>
+                    <hr>
+                    <p class="text-muted">
+                        Talebiniz incelendikten sonra size <strong>e-posta</strong> ile teklif gönderilecektir.
+                    </p>
+                    <p class="text-muted">
+                        <i class="fas fa-clock me-1"></i> Teklifler genellikle 1 iş günü içinde hazırlanır.
+                    </p>
+                    <button class="btn btn-primary btn-lg mt-4" onclick="newQuote()">
+                        <i class="fas fa-plus me-2"></i>Yeni Teklif Talebi
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p><i class="fas fa-map-marker-alt me-1"></i> Sancak, Trabzon Cd. No:211 D:36, 61220 Yomra/Trabzon</p>
+            <p><i class="fas fa-phone me-1"></i> +90 552 214 4888 | <i class="fas fa-envelope me-1"></i> info@sahinyatirim.com</p>
+            <p class="small">© 2024 Şahin Yatırım - Tüm Hakları Saklıdır</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let uploadedFile = null;
+        let quoteData = null;
+        
+        // Upload Zone Events
+        const uploadZone = document.getElementById('uploadZone');
+        const pdfInput = document.getElementById('pdfInput');
+        
+        uploadZone.addEventListener('click', () => pdfInput.click());
+        
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+        
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+        
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type === 'application/pdf') {
+                handleFile(files[0]);
+            } else {
+                alert('Lütfen PDF dosyası yükleyin.');
+            }
+        });
+        
+        pdfInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+        
+        function handleFile(file) {
+            uploadedFile = file;
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileInfo').style.display = 'block';
+        }
+        
+        function clearFile() {
+            uploadedFile = null;
+            pdfInput.value = '';
+            document.getElementById('fileInfo').style.display = 'none';
+        }
+        
+        function showLoading(show) {
+            document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
+        }
+        
+        async function processQuote() {
+            // Validation
+            const customerName = document.getElementById('customerName').value.trim();
+            const customerEmail = document.getElementById('customerEmail').value.trim();
+            const customerPhone = document.getElementById('customerPhone').value.trim();
+            
+            if (!customerName || !customerEmail || !customerPhone) {
+                alert('Lütfen zorunlu alanları doldurun.');
+                return;
+            }
+            
+            if (!uploadedFile) {
+                alert('Lütfen bir PDF dosyası yükleyin.');
+                return;
+            }
+            
+            showLoading(true);
+            
+            try {
+                // Upload and process PDF
+                const formData = new FormData();
+                formData.append('file', uploadedFile);
+                
+                const response = await fetch('/api/process-pdf', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) throw new Error('PDF işlenemedi');
+                
+                quoteData = await response.json();
+                displayResults(quoteData);
+                
+                document.getElementById('step1').style.display = 'none';
+                document.getElementById('step2').style.display = 'block';
+                
+            } catch (error) {
+                alert('Hata: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        function displayResults(data) {
+            // Priced products
+            const pricedTable = document.getElementById('pricedProducts');
+            pricedTable.innerHTML = '';
+            
+            if (data.priced_items && data.priced_items.length > 0) {
+                data.priced_items.forEach(item => {
+                    pricedTable.innerHTML += `
+                        <tr>
+                            <td><strong>${item.name}</strong></td>
+                            <td>${item.brand || '-'}</td>
+                            <td>${item.size || '-'}</td>
+                            <td class="text-center">${item.quantity}</td>
+                            <td class="text-end">${item.unit_price.toFixed(2)} TL</td>
+                            <td class="text-end"><strong>${item.total_price.toFixed(2)} TL</strong></td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('pricedCount').textContent = data.priced_items.length + ' ürün';
+            } else {
+                pricedTable.innerHTML = '<tr><td colspan="6" class="text-center text-muted">Fiyatlandırılabilecek ürün bulunamadı</td></tr>';
+            }
+            
+            // Unpriced products
+            const unpricedDiv = document.getElementById('unpricedProducts');
+            unpricedDiv.innerHTML = '';
+            
+            if (data.unpriced_items && data.unpriced_items.length > 0) {
+                document.getElementById('unpricedCard').style.display = 'block';
+                data.unpriced_items.forEach(item => {
+                    unpricedDiv.innerHTML += `
+                        <div class="unpriced-item">
+                            <i class="fas fa-question-circle text-warning me-2"></i>
+                            <strong>${item.name}</strong>
+                            ${item.brand ? ' - ' + item.brand : ''}
+                            ${item.size ? ' (' + item.size + ')' : ''}
+                            <span class="float-end badge bg-warning text-dark">Fiyat Alınacak</span>
+                        </div>
+                    `;
+                });
+            } else {
+                document.getElementById('unpricedCard').style.display = 'none';
+            }
+            
+            // Summary
+            document.getElementById('subtotal').textContent = data.subtotal.toFixed(2) + ' TL';
+            document.getElementById('vatRate').textContent = data.vat_rate || 20;
+            document.getElementById('vatAmount').textContent = data.vat_amount.toFixed(2) + ' TL';
+            document.getElementById('totalAmount').textContent = data.total.toFixed(2) + ' TL';
+        }
+        
+        function goBack() {
+            document.getElementById('step1').style.display = 'block';
+            document.getElementById('step2').style.display = 'none';
+        }
+        
+        async function submitQuote() {
+            showLoading(true);
+            
+            try {
+                const requestData = {
+                    customer_name: document.getElementById('customerName').value.trim(),
+                    customer_email: document.getElementById('customerEmail').value.trim(),
+                    customer_phone: document.getElementById('customerPhone').value.trim(),
+                    customer_whatsapp: document.getElementById('customerWhatsapp').value.trim(),
+                    notes: document.getElementById('customerNotes').value.trim(),
+                    items: quoteData.priced_items || [],
+                    unpriced_items: quoteData.unpriced_items || [],
+                    subtotal: quoteData.subtotal,
+                    vat_rate: quoteData.vat_rate || 20,
+                    vat_amount: quoteData.vat_amount,
+                    total: quoteData.total
+                };
+                
+                const response = await fetch('/api/quotes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestData)
+                });
+                
+                if (!response.ok) throw new Error('Teklif kaydedilemedi');
+                
+                const result = await response.json();
+                document.getElementById('quoteNumber').textContent = result.quote_number;
+                
+                document.getElementById('step2').style.display = 'none';
+                document.getElementById('step3').style.display = 'block';
+                
+            } catch (error) {
+                alert('Hata: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        function newQuote() {
+            // Reset form
+            document.getElementById('customerName').value = '';
+            document.getElementById('customerEmail').value = '';
+            document.getElementById('customerPhone').value = '';
+            document.getElementById('customerWhatsapp').value = '';
+            document.getElementById('customerNotes').value = '';
+            clearFile();
+            quoteData = null;
+            
+            document.getElementById('step3').style.display = 'none';
+            document.getElementById('step1').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

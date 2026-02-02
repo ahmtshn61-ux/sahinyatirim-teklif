@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Şahin Yatırım</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root { --primary: #0066B3; --orange: #FF9900; }
+        body { background: #f5f5f5; }
+        .sidebar { background: linear-gradient(180deg, var(--primary), #004080); min-height: 100vh; color: white; }
+        .sidebar .nav-link { color: rgba(255,255,255,0.8); padding: 12px 20px; margin: 5px 10px; border-radius: 8px; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { background: rgba(255,255,255,0.2); color: white; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); }
+        .stat-card { color: white; border-radius: 15px; padding: 25px; }
+        .stat-card.blue { background: linear-gradient(135deg, var(--primary), #004080); }
+        .stat-card.orange { background: linear-gradient(135deg, var(--orange), #e68a00); }
+        .stat-card.green { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+        .stat-card.red { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .pending-card { border-left: 4px solid var(--orange); }
+        .btn-approve { background: #2ecc71; border: none; color: white; }
+        .btn-reject { background: #e74c3c; border: none; color: white; }
+        .login-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--primary), #004080); }
+        .login-card { width: 400px; padding: 40px; border-radius: 20px; }
+        #loginPage { display: block; }
+        #adminPage { display: none; }
+        .notification-badge { position: absolute; top: 5px; right: 15px; background: #e74c3c; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body>
+    <!-- Login -->
+    <div id="loginPage" class="login-container">
+        <div class="card login-card">
+            <div class="text-center mb-4">
+                <i class="bi bi-shield-lock text-primary" style="font-size: 3rem;"></i>
+                <h3 class="mt-3">Admin Girişi</h3>
+            </div>
+            <form onsubmit="login(event)">
+                <div class="mb-3">
+                    <label class="form-label">Kullanıcı Adı</label>
+                    <input type="text" class="form-control" id="username" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Şifre</label>
+                    <input type="password" class="form-control" id="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Giriş Yap</button>
+            </form>
+            <p class="text-muted text-center mt-3 small">admin / admin123</p>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPage">
+        <div class="row g-0">
+            <div class="col-md-2 sidebar">
+                <div class="p-4"><h4><i class="bi bi-building me-2"></i>Şahin Yatırım</h4></div>
+                <nav class="nav flex-column">
+                    <a class="nav-link active position-relative" href="#" onclick="showSection('pending')">
+                        <i class="bi bi-bell me-2"></i>Bekleyen Teklifler
+                        <span class="notification-badge" id="pendingBadge">0</span>
+                    </a>
+                    <a class="nav-link" href="#" onclick="showSection('quotes')"><i class="bi bi-file-text me-2"></i>Tüm Teklifler</a>
+                    <a class="nav-link" href="#" onclick="showSection('brands')"><i class="bi bi-tags me-2"></i>Markalar</a>
+                    <a class="nav-link" href="#" onclick="showSection('products')"><i class="bi bi-box-seam me-2"></i>Ürünler</a>
+                    <a class="nav-link" href="#" onclick="showSection('settings')"><i class="bi bi-gear me-2"></i>Ayarlar</a>
+                    <hr class="text-white mx-3">
+                    <a class="nav-link" href="/"><i class="bi bi-house me-2"></i>Siteye Dön</a>
+                    <a class="nav-link" href="#" onclick="logout()"><i class="bi bi-box-arrow-right me-2"></i>Çıkış</a>
+                </nav>
+            </div>
+
+            <div class="col-md-10 p-4">
+                <!-- Bekleyen Teklifler -->
+                <div id="pending" class="section">
+                    <h2 class="mb-4"><i class="bi bi-bell text-warning me-2"></i>Onay Bekleyen Teklifler</h2>
+                    <div id="pendingList"></div>
+                </div>
+
+                <!-- Tüm Teklifler -->
+                <div id="quotes" class="section" style="display:none;">
+                    <h2 class="mb-4">Tüm Teklifler</h2>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead><tr><th>Teklif No</th><th>Müşteri</th><th>Tutar</th><th>Durum</th><th>Tarih</th><th></th></tr></thead>
+                                    <tbody id="quotesList"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Markalar -->
+                <div id="brands" class="section" style="display:none;">
+                    <div class="d-flex justify-content-between mb-4">
+                        <h2>Markalar</h2>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#brandModal" onclick="clearBrandForm()">
+                            <i class="bi bi-plus me-2"></i>Yeni Marka
+                        </button>
+                    </div>
+                    <div class="row" id="brandsList"></div>
+                </div>
+
+                <!-- Ürünler -->
+                <div id="products" class="section" style="display:none;">
+                    <h2 class="mb-4">Ürünler</h2>
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <select class="form-select" id="productFilter" onchange="loadProducts()" style="width:200px;">
+                                <option value="">Tüm Markalar</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead><tr><th>Kod</th><th>Ürün</th><th>Kategori</th><th>Ölçü</th><th>Liste Fiyatı</th></tr></thead>
+                                    <tbody id="productsList"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ayarlar -->
+                <div id="settings" class="section" style="display:none;">
+                    <h2 class="mb-4">Ayarlar</h2>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header">Firma Bilgileri</div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Firma Adı</label>
+                                        <input type="text" class="form-control" id="companyName">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">E-posta</label>
+                                        <input type="email" class="form-control" id="companyEmail">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Telefon</label>
+                                        <input type="text" class="form-control" id="companyPhone">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">KDV Oranı (%)</label>
+                                        <input type="number" class="form-control" id="vatRate" value="20">
+                                    </div>
+                                    <button class="btn btn-primary" onclick="saveSettings()">Kaydet</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header">E-posta Ayarları (SMTP)</div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Bildirim E-postası</label>
+                                        <input type="email" class="form-control" id="adminEmail" placeholder="Yeni teklif bildirimlerinin geleceği e-posta">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">SMTP Sunucu</label>
+                                        <input type="text" class="form-control" id="smtpHost" placeholder="smtp.gmail.com">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">SMTP Port</label>
+                                        <input type="number" class="form-control" id="smtpPort" value="587">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">SMTP Kullanıcı</label>
+                                        <input type="text" class="form-control" id="smtpUser">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">SMTP Şifre</label>
+                                        <input type="password" class="form-control" id="smtpPassword">
+                                    </div>
+                                    <button class="btn btn-primary" onclick="saveSmtpSettings()">Kaydet</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Marka Modal -->
+    <div class="modal fade" id="brandModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="brandModalTitle">Yeni Marka</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editBrandId">
+                    <div class="mb-3">
+                        <label class="form-label">Marka Adı</label>
+                        <input type="text" class="form-control" id="brandName">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Alış İskontosu (%)</label>
+                        <input type="number" class="form-control" id="purchaseDiscount" value="0" step="0.1">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Kar Marjı (%)</label>
+                        <input type="number" class="form-control" id="profitMargin" value="0" step="0.1">
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <label class="form-label">Fiyat Listesi (PDF/Excel)</label>
+                        <input type="file" class="form-control" id="priceListFile" accept=".pdf,.xlsx,.xls">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button class="btn btn-primary" onclick="saveBrand()">Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teklif Detay Modal -->
+    <div class="modal fade" id="quoteModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Teklif Detayı - <span id="modalQuoteNumber"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Müşteri:</strong> <span id="modalCustomerName"></span><br>
+                            <strong>E-posta:</strong> <span id="modalCustomerEmail"></span><br>
+                            <strong>Telefon:</strong> <span id="modalCustomerPhone"></span><br>
+                            <strong>WhatsApp:</strong> <span id="modalCustomerWhatsapp"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Tarih:</strong> <span id="modalDate"></span><br>
+                            <strong>Not:</strong> <span id="modalNote"></span>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead><tr><th>Ürün</th><th>Marka</th><th>Ölçü</th><th>Adet</th><th>Birim</th><th>Toplam</th></tr></thead>
+                            <tbody id="modalItems"></tbody>
+                        </table>
+                    </div>
+                    <div class="bg-light p-3 rounded">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-1">Ara Toplam: <strong id="modalSubtotal"></strong></p>
+                                <p class="mb-1">KDV: <strong id="modalVat"></strong></p>
+                                <h5>Toplam: <strong id="modalTotal"></strong></h5>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Admin Notu</label>
+                                    <textarea class="form-control" id="modalAdminNote" rows="2"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <input type="hidden" id="modalQuoteId">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+                    <button class="btn btn-reject" onclick="rejectQuote()"><i class="bi bi-x-circle me-1"></i>Reddet</button>
+                    <button class="btn btn-approve" onclick="approveQuote()"><i class="bi bi-check-circle me-1"></i>Onayla & Gönder</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Login
+        async function login(e) {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('username', document.getElementById('username').value);
+            formData.append('password', document.getElementById('password').value);
+            try {
+                const res = await fetch('/api/admin/login', { method: 'POST', body: formData });
+                if(res.ok) {
+                    document.getElementById('loginPage').style.display = 'none';
+                    document.getElementById('adminPage').style.display = 'block';
+                    loadPending();
+                } else { alert('Hatalı giriş'); }
+            } catch(e) { alert('Hata'); }
+        }
+        function logout() { location.reload(); }
+
+        // Sections
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.getElementById(id).style.display = 'block';
+            document.querySelectorAll('.sidebar .nav-link').forEach(l => l.classList.remove('active'));
+            event.target.classList.add('active');
+            if(id === 'pending') loadPending();
+            if(id === 'quotes') loadQuotes();
+            if(id === 'brands') loadBrands();
+            if(id === 'products') loadProducts();
+            if(id === 'settings') loadSettings();
+        }
+
+        // Pending Quotes
+        async function loadPending() {
+            try {
+                const res = await fetch('/api/admin/pending-quotes');
+                const quotes = await res.json();
+                document.getElementById('pendingBadge').textContent = quotes.length;
+                let html = '';
+                if(quotes.length === 0) {
+                    html = '<div class="alert alert-success"><i class="bi bi-check-circle me-2"></i>Bekleyen teklif yok</div>';
+                } else {
+                    quotes.forEach(q => {
+                        html += `<div class="card pending-card mb-3">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-3">
+                                        <h5 class="mb-1">${q.quote_number}</h5>
+                                        <small class="text-muted">${new Date(q.created_at).toLocaleString('tr-TR')}</small>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <strong>${q.customer_name}</strong><br>
+                                        <small>${q.customer_phone}</small>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <span class="badge bg-secondary">${q.item_count} ürün</span>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <h5 class="text-primary mb-0">${q.total.toFixed(2)} TL</h5>
+                                    </div>
+                                    <div class="col-md-2 text-end">
+                                        <button class="btn btn-sm btn-outline-primary" onclick="showQuoteDetail(${q.id})">
+                                            <i class="bi bi-eye me-1"></i>İncele
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`;
+                    });
+                }
+                document.getElementById('pendingList').innerHTML = html;
+            } catch(e) { console.error(e); }
+        }
+
+        // Quote Detail
+        async function showQuoteDetail(id) {
+            try {
+                const res = await fetch(`/api/admin/quotes/${id}`);
+                const q = await res.json();
+                document.getElementById('modalQuoteId').value = q.id;
+                document.getElementById('modalQuoteNumber').textContent = q.quote_number;
+                document.getElementById('modalCustomerName').textContent = q.customer_name;
+                document.getElementById('modalCustomerEmail').textContent = q.customer_email;
+                document.getElementById('modalCustomerPhone').textContent = q.customer_phone;
+                document.getElementById('modalCustomerWhatsapp').textContent = q.customer_whatsapp;
+                document.getElementById('modalDate').textContent = new Date(q.created_at).toLocaleString('tr-TR');
+                document.getElementById('modalNote').textContent = q.customer_note || '-';
+                document.getElementById('modalSubtotal').textContent = q.subtotal.toFixed(2) + ' TL';
+                document.getElementById('modalVat').textContent = q.vat_amount.toFixed(2) + ' TL';
+                document.getElementById('modalTotal').textContent = q.total.toFixed(2) + ' TL';
+                document.getElementById('modalAdminNote').value = q.admin_note || '';
+
+                let html = '';
+                q.items.forEach(i => {
+                    if(i.is_priced) {
+                        html += `<tr><td>${i.product_name}</td><td>${i.brand_name}</td><td>${i.size}</td><td>${i.quantity}</td><td>${i.unit_price.toFixed(2)} TL</td><td>${i.total_price.toFixed(2)} TL</td></tr>`;
+                    } else {
+                        html += `<tr class="table-danger"><td>${i.product_name}</td><td>${i.brand_name || '-'}</td><td>${i.size || '-'}</td><td>${i.quantity}</td><td colspan="2"><span class="badge bg-danger">Fiyat Verilmedi</span></td></tr>`;
+                    }
+                });
+                document.getElementById('modalItems').innerHTML = html;
+
+                new bootstrap.Modal(document.getElementById('quoteModal')).show();
+            } catch(e) { console.error(e); alert('Hata'); }
+        }
+
+        // Approve
+        async function approveQuote() {
+            const id = document.getElementById('modalQuoteId').value;
+            const note = document.getElementById('modalAdminNote').value;
+            if(!confirm('Teklifi onaylayıp müşteriye göndermek istiyor musunuz?')) return;
+            try {
+                const formData = new FormData();
+                formData.append('admin_note', note);
+                const res = await fetch(`/api/admin/quotes/${id}/approve`, { method: 'POST', body: formData });
+                const data = await res.json();
+                if(data.success) {
+                    alert('Teklif onaylandı ve müşteriye gönderildi!');
+                    bootstrap.Modal.getInstance(document.getElementById('quoteModal')).hide();
+                    loadPending();
+                } else { alert('Hata: ' + data.message); }
+            } catch(e) { alert('Hata'); }
+        }
+
+        // Reject
+        async function rejectQuote() {
+            const id = document.getElementById('modalQuoteId').value;
+            const reason = prompt('Red sebebi (opsiyonel):');
+            if(reason === null) return;
+            try {
+                const formData = new FormData();
+                formData.append('reason', reason);
+                const res = await fetch(`/api/admin/quotes/${id}/reject`, { method: 'POST', body: formData });
+                const data = await res.json();
+                if(data.success) {
+                    alert('Teklif reddedildi');
+                    bootstrap.Modal.getInstance(document.getElementById('quoteModal')).hide();
+                    loadPending();
+                }
+            } catch(e) { alert('Hata'); }
+        }
+
+        // All Quotes
+        async function loadQuotes() {
+            try {
+                const res = await fetch('/api/admin/quotes');
+                const data = await res.json();
+                let html = '';
+                const statusMap = { pending: '<span class="badge bg-warning">Bekliyor</span>', approved: '<span class="badge bg-success">Onaylandı</span>', rejected: '<span class="badge bg-danger">Reddedildi</span>', sent: '<span class="badge bg-info">Gönderildi</span>' };
+                data.quotes.forEach(q => {
+                    html += `<tr>
+                        <td><strong>${q.quote_number}</strong></td>
+                        <td>${q.customer_name}</td>
+                        <td>${q.total.toFixed(2)} TL</td>
+                        <td>${statusMap[q.status] || q.status}</td>
+                        <td>${new Date(q.created_at).toLocaleDateString('tr-TR')}</td>
+                        <td>${q.pdf_url ? `<a href="${q.pdf_url}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-download"></i></a>` : ''}</td>
+                    </tr>`;
+                });
+                document.getElementById('quotesList').innerHTML = html || '<tr><td colspan="6" class="text-center text-muted">Teklif yok</td></tr>';
+            } catch(e) { console.error(e); }
+        }
+
+        // Brands
+        async function loadBrands() {
+            try {
+                const res = await fetch('/api/admin/brands');
+                const brands = await res.json();
+                let html = '';
+                let filterHtml = '<option value="">Tüm Markalar</option>';
+                brands.forEach(b => {
+                    filterHtml += `<option value="${b.id}">${b.name}</option>`;
+                    html += `<div class="col-md-4 mb-4">
+                        <div class="card h-100" style="border-left: 4px solid var(--primary);">
+                            <div class="card-body">
+                                <h5>${b.name}</h5>
+                                <p class="text-muted mb-2">${b.product_count} ürün</p>
+                                <div class="row text-center mb-3">
+                                    <div class="col-6"><small class="text-muted">Alış İsk.</small><br><strong class="text-primary">%${b.purchase_discount}</strong></div>
+                                    <div class="col-6"><small class="text-muted">Kar Marjı</small><br><strong class="text-success">%${b.profit_margin}</strong></div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-outline-primary flex-fill" onclick="editBrand(${b.id},'${b.name}',${b.purchase_discount},${b.profit_margin})"><i class="bi bi-pencil"></i></button>
+                                    <button class="btn btn-sm btn-outline-warning flex-fill" onclick="uploadPriceList(${b.id},'${b.name}')"><i class="bi bi-upload"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteBrand(${b.id})"><i class="bi bi-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+                document.getElementById('brandsList').innerHTML = html || '<div class="col-12 text-center text-muted py-5">Marka yok</div>';
+                document.getElementById('productFilter').innerHTML = filterHtml;
+            } catch(e) { console.error(e); }
+        }
+
+        function clearBrandForm() {
+            document.getElementById('editBrandId').value = '';
+            document.getElementById('brandName').value = '';
+            document.getElementById('purchaseDiscount').value = '0';
+            document.getElementById('profitMargin').value = '0';
+            document.getElementById('priceListFile').value = '';
+            document.getElementById('brandModalTitle').textContent = 'Yeni Marka';
+        }
+
+        function editBrand(id, name, disc, margin) {
+            document.getElementById('editBrandId').value = id;
+            document.getElementById('brandName').value = name;
+            document.getElementById('purchaseDiscount').value = disc;
+            document.getElementById('profitMargin').value = margin;
+            document.getElementById('brandModalTitle').textContent = 'Marka Düzenle';
+            new bootstrap.Modal(document.getElementById('brandModal')).show();
+        }
+
+        async function saveBrand() {
+            const id = document.getElementById('editBrandId').value;
+            const formData = new FormData();
+            formData.append('name', document.getElementById('brandName').value);
+            formData.append('purchase_discount', document.getElementById('purchaseDiscount').value);
+            formData.append('profit_margin', document.getElementById('profitMargin').value);
+            const url = id ? `/api/admin/brands/${id}` : '/api/admin/brands';
+            const method = id ? 'PUT' : 'POST';
+            try {
+                const res = await fetch(url, { method, body: formData });
+                const data = await res.json();
+                if(data.success) {
+                    const file = document.getElementById('priceListFile').files[0];
+                    if(file && data.brand_id) {
+                        const fd = new FormData();
+                        fd.append('brand_id', data.brand_id);
+                        fd.append('file', file);
+                        await fetch('/api/admin/upload-price-list', { method: 'POST', body: fd });
+                    }
+                    bootstrap.Modal.getInstance(document.getElementById('brandModal')).hide();
+                    loadBrands();
+                } else { alert('Hata'); }
+            } catch(e) { alert('Hata'); }
+        }
+
+        async function deleteBrand(id) {
+            if(!confirm('Bu markayı silmek istiyor musunuz?')) return;
+            await fetch(`/api/admin/brands/${id}`, { method: 'DELETE' });
+            loadBrands();
+        }
+
+        function uploadPriceList(id, name) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.pdf,.xlsx,.xls';
+            input.onchange = async (e) => {
+                const file = e.target.files[0];
+                if(!file) return;
+                const fd = new FormData();
+                fd.append('brand_id', id);
+                fd.append('file', file);
+                try {
+                    const res = await fetch('/api/admin/upload-price-list', { method: 'POST', body: fd });
+                    const data = await res.json();
+                    if(data.success) { alert(`${data.product_count} ürün yüklendi`); loadBrands(); }
+                    else { alert('Hata'); }
+                } catch(e) { alert('Hata'); }
+            };
+            input.click();
+        }
+
+        // Products
+        async function loadProducts() {
+            const brandId = document.getElementById('productFilter').value;
+            const url = brandId ? `/api/admin/products?brand_id=${brandId}` : '/api/admin/products';
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                let html = '';
+                data.products.forEach(p => {
+                    html += `<tr><td>${p.code || '-'}</td><td>${p.name}</td><td>${p.category || '-'}</td><td>${p.size || '-'}</td><td>${p.list_price.toFixed(2)} TL</td></tr>`;
+                });
+                document.getElementById('productsList').innerHTML = html || '<tr><td colspan="5" class="text-center text-muted">Ürün yok</td></tr>';
+            } catch(e) { console.error(e); }
+        }
+
+        // Settings
+        async function loadSettings() {
+            try {
+                const res = await fetch('/api/admin/settings');
+                const s = await res.json();
+                document.getElementById('companyName').value = s.company_name || '';
+                document.getElementById('companyEmail').value = s.company_email || '';
+                document.getElementById('companyPhone').value = s.company_phone || '';
+                document.getElementById('vatRate').value = s.vat_rate || '20';
+                document.getElementById('adminEmail').value = s.admin_email || '';
+                document.getElementById('smtpHost').value = s.smtp_host || '';
+                document.getElementById('smtpPort').value = s.smtp_port || '587';
+                document.getElementById('smtpUser').value = s.smtp_user || '';
+            } catch(e) { console.error(e); }
+        }
+
+        async function saveSettings() {
+            const formData = new FormData();
+            formData.append('company_name', document.getElementById('companyName').value);
+            formData.append('company_email', document.getElementById('companyEmail').value);
+            formData.append('company_phone', document.getElementById('companyPhone').value);
+            formData.append('vat_rate', document.getElementById('vatRate').value);
+            await fetch('/api/admin/settings', { method: 'POST', body: formData });
+            alert('Kaydedildi');
+        }
+
+        async function saveSmtpSettings() {
+            const formData = new FormData();
+            formData.append('admin_email', document.getElementById('adminEmail').value);
+            formData.append('smtp_host', document.getElementById('smtpHost').value);
+            formData.append('smtp_port', document.getElementById('smtpPort').value);
+            formData.append('smtp_user', document.getElementById('smtpUser').value);
+            formData.append('smtp_password', document.getElementById('smtpPassword').value);
+            await fetch('/api/admin/settings', { method: 'POST', body: formData });
+            alert('Kaydedildi');
+        }
+    </script>
+</body>
+</html>
